@@ -3,9 +3,7 @@ description: A shared set of setup steps to prepare the runtime environment.
 inputs:
   target_os:
     required: true
-    description: The target OS that we're building for ("macos", "linux", "windows", or "wasm").
-  install_test_deps:
-    description: If true, dependencies needed for running tests will be installed.
+    description: The target OS that we're building for ("macos", "linux", or "windows").
   install_release_deps:
     description: If true, dependencies needed for building release artifacts will be installed (e.g., cargo-about for license generation).
   cache_key:
@@ -53,7 +51,7 @@ runs:
         cd "${{ steps.repo-root.outputs.path }}"
         ./script/install_cargo_binstall
 
-    - name: Install dependencies (macOS/Linux/WASM)
+    - name: Install dependencies (macOS/Linux)
       if: ${{ inputs.target_os != 'windows' }}
       shell: bash
       run: |
@@ -66,17 +64,10 @@ runs:
           fi
         elif ${{ inputs.target_os == 'linux' }}; then
           sudo apt-get update -y
-          if ${{ inputs.install_test_deps == 'true' }}; then
-            ./script/linux/install_test_deps
-          elif ${{ inputs.install_release_deps == 'true' }}; then
-            ./script/linux/install_build_deps
+          ./script/linux/install_build_deps
+          if ${{ inputs.install_release_deps == 'true' }}; then
             ./script/install_cargo_release_deps
-          else
-            ./script/linux/install_build_deps
           fi
-        elif ${{ inputs.target_os == 'wasm' }}; then
-          sudo apt update -y
-          ./script/wasm/install_build_deps
         else
           echo "::error::Missing logic to install build dependencies for OS \"${{ inputs.target_os }}\""
           exit 1

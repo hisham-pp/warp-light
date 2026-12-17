@@ -15,8 +15,7 @@ ignore = [
 # Don't worry about licenses for crates in this workspace.
 private = { ignore = true }
 # Explicitly allowed licenses.
-# This list must stay in sync with about.toml's accepted list.
-# CI enforces this via script/check_license_config_sync.
+# Keep this list aligned with about.toml's accepted list.
 allow = [
     "0BSD",
     "Apache-2.0",

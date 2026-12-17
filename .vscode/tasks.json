@@ -23,24 +23,13 @@
         },
         {
             "type": "shell",
-            "command": "./script/run --dont-open",
-            "label": "build_warplocal"
+            "command": "cargo run --bin warp-oss --features gui",
+            "label": "run_warp_oss"
         },
         {
             "type": "shell",
-            "command": "./script/run --dont-open --features fast_dev",
-            "label": "build_warplocal_fastdev"
-        },
-        {
-            "type": "shell",
-            "command": "./script/run --dont-open --features fast_dev,with_local_session_sharing_server",
-            "label": "build_warplocal_fastdev_localsessionsharing"
-        },
-        {
-            "type": "shell",
-            "command": "./script/run --dont-open --features with_local_session_sharing_server",
-            "label": "build_warplocal_localsessionsharing"
+            "command": "cargo run --bin warp-oss --features gui,fast_dev",
+            "label": "run_warp_oss_fastdev"
         }
-        // TODO: If adding more configs that just add feature flags, consider argument passing from launch.json to tasks.json
     ]
 }

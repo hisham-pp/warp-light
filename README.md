@@ -12,26 +12,19 @@ Warp Light is a standalone, streamlined fork of the open-source Warp terminal cl
 - **`crates/warp_core/` & `crates/warp_terminal/`** — Terminal emulation, platform abstractions, and core utilities
 - **`crates/editor/`** — Text input and editor components
 - **`crates/persistence/`** — SQLite persistence via Diesel ORM
-- **`script/`** — Cross-platform bootstrap, run, bundling, formatting, and lint scripts (Windows, macOS, Linux, WASM)
+- **`script/`** — Build and platform packaging/deployment scripts (Windows installer, macOS DMG/bundle, Linux AppImage/packages)
 
 ## Building and Running Locally
 
-Ensure [Git LFS](https://git-lfs.com/) and a Rust toolchain (see `rust-toolchain.toml`) are installed, then run:
+Ensure [Git LFS](https://git-lfs.com/), `protoc`, and a Rust toolchain (see `rust-toolchain.toml`) are installed, then run:
 
 ```bash
-# Install platform build and test dependencies (Linux/macOS/Windows)
-./script/bootstrap
-
 # Build and run the GUI desktop app (uses OSS channel)
-./script/run
-# or directly with Cargo:
 cargo run --bin warp-oss --features gui
 
-# Build and run the headless TUI front-end
-./script/run-tui
+# Build a release bundle / installer for the current platform
+./script/bundle --channel oss
 ```
-
-On Windows PowerShell, you can also run `.\script\windows\bootstrap.ps1` to set up Visual Studio Build Tools, LLVM/libclang, CMake, Protobuf, `jq`, and Inno Setup.
 
 ## Testing and Linting
 
@@ -43,10 +36,10 @@ cargo nextest run --no-fail-fast --workspace
 cargo test --doc
 
 # Format Rust code
-./script/format
+cargo fmt --all
 
-# Run full lint, formatting, and test suite
-./script/presubmit
+# Run Clippy
+cargo clippy --workspace --all-targets --tests -- -D warnings
 ```
 
 See [AGENTS.md](AGENTS.md) for architecture details, coding conventions, and targeted validation workflows.

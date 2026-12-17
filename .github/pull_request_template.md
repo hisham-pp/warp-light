@@ -5,5 +5,5 @@
 <!-- Fixes #... -->
 
 ## Testing
-<!-- Describe the automated tests and/or manual verification run locally. -->
-- [ ] Tested locally (`./script/run`, `./script/run-tui`, or `cargo nextest`)
+<!-- Describe the automated builds or verification run. -->
+- [ ] Verified build passes (`cargo check --bin warp-oss --features gui` or GitHub `Build` workflow)

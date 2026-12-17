@@ -1,7 +1,6 @@
 # cargo-about configuration for generating third-party license attribution.
 #
-# The accepted license list must stay in sync with deny.toml's [licenses.allow].
-# CI enforces this via script/check_license_config_sync.
+# Keep the accepted license list aligned with deny.toml's [licenses.allow].
 
 accepted = [
     "0BSD",

@@ -7,8 +7,7 @@
 # the user a chance to see (and decline) every privileged action taken
 # during bootstrap, which is otherwise opaque.
 #
-# Skip the prompt by setting WARP_SKIP_SUDO_PROMPT=1 (also set automatically
-# by `./script/bootstrap -y` / `--yes`) or by running with stdin not
+# Skip the prompt by setting WARP_SKIP_SUDO_PROMPT=1 or by running with stdin not
 # attached to a tty (e.g. CI). The prompt itself is read from /dev/tty,
 # so pipes like `curl ... | warp_sudo apt-key add -` continue to work.
 

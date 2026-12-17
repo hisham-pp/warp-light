@@ -5,10 +5,8 @@ This file provides engineering guidance for working in the Warp Light repository
 ## Development Commands
 
 ### Build and Run
-- `cargo run --bin warp-oss --features gui` / `./script/run` - Build and run the GUI desktop app locally
-- `./script/run-tui` - Build and run the headless TUI front-end (`crates/warp_tui`)
-- `cargo bundle --bin warp-oss` - Bundle the macOS `.app` from `app/`
-- `./script/bootstrap` - Platform-specific build and test dependency setup
+- `cargo run --bin warp-oss --features gui` - Build and run the GUI desktop app locally
+- `./script/bundle --channel oss` - Build a release bundle / installer for the current platform
 
 ### Testing
 - `cargo nextest run --no-fail-fast --workspace` - Run tests with nextest
@@ -16,11 +14,8 @@ This file provides engineering guidance for working in the Warp Light repository
 - `cargo nextest run -p <package>` - Run tests for an individual package
 
 ### Linting and Formatting
-- `./script/presubmit` - Run the full local presubmit only when explicitly requested
-- `./script/format` - Format Rust code
+- `cargo fmt --all` - Format Rust code
 - `cargo clippy -p <package> --all-targets --tests -- -D warnings` - Run targeted Clippy
-- `./script/run-clang-format.py -r --extensions 'c,h,cpp,m' ./crates/warpui/src/ ./app/src/` - Check C/C++/Obj-C formatting
-- `./script/run-clang-format.py -i -r --extensions 'c,h,cpp,m' ./crates/warpui/src/ ./app/src/` - Format C/C++/Obj-C code in place
 - `find . -name "*.wgsl" -exec wgslfmt --check {} +` - Check WGSL shader formatting
 - `find . -name "*.wgsl" -exec wgslfmt {} +` - Format WGSL shaders in place
 
@@ -32,8 +27,6 @@ Optimize for fast delivery:
 3. Run the relevant Clippy and other lint, typecheck, or build checks and fix their findings. Return to affected tests only when a fix materially changes behavior.
 4. Run every applicable mutating formatter once, after all other code changes are complete.
 
-Run `./script/presubmit` only when explicitly requested.
-
 ## Architecture Overview
 
 This is a Rust-based terminal emulator with a custom UI framework called **WarpUI**. It has **two front-ends** that share a common core.
@@ -41,8 +34,8 @@ This is a Rust-based terminal emulator with a custom UI framework called **WarpU
 ### Front-ends: GUI and TUI
 
 Warp Light has two front-ends that share the `warp_core`/`warpui` Entity/model core (`App`/Entity/`AppContext`, actions, `Appearance`, `FeatureFlag`, logging) while differing in UI framework, rendering, input, and verification:
-- **GUI desktop app** — the `app/` crate on the WarpUI pixel/GPU framework (`warpui`, `crates/warpui_core`): `Element`/`View` layout, GPU/WGSL rendering, mouse input, platform bundles. Run with `./script/run`; covered by unit tests and `crates/integration/` (GUI-only).
-- **Headless TUI** — the `crates/warp_tui` crate: a console app (run with `./script/run-tui`; no `.app`/GPU) rendered with the parallel cell-grid element library at `crates/warpui_core/src/elements/tui` (the `TuiElement` trait), behind the `tui` cargo feature. Covered by render-to-lines unit tests.
+- **GUI desktop app** — the `app/` crate on the WarpUI pixel/GPU framework (`warpui`, `crates/warpui_core`): `Element`/`View` layout, GPU/WGSL rendering, mouse input, platform bundles. Covered by unit tests and `crates/integration/` (GUI-only).
+- **Headless TUI** — the `crates/warp_tui` crate: rendered with the parallel cell-grid element library at `crates/warpui_core/src/elements/tui` (the `TuiElement` trait), behind the `tui` cargo feature. Covered by render-to-lines unit tests.
 
 ### Key Components
 
