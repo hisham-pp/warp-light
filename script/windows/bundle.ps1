@@ -344,13 +344,18 @@ if ($IS_CLI) {
 }
 
 Write-Output 'Building Warp installer'
+$APP_VERSION = if ($env:GIT_RELEASE_TAG) {
+    $env:GIT_RELEASE_TAG.TrimStart('v')
+} else {
+    '0.1.0'
+}
 $ISCC_ARGS = @(
     "$INSTALLER_SCRIPT",
     "/DReleaseChannel=$CHANNEL",
     "/DMyAppExeName=$BINARY_NAME",
     "/DTargetProfileDir=$CARGO_TARGET_OUTPUT_DIR",
     "/DMyAppName=$APP_NAME",
-    "/DMyAppVersion=$env:GIT_RELEASE_TAG",
+    "/DMyAppVersion=$APP_VERSION",
     "/DArch=$ARCH",
     "/DOutputName=$INSTALLER_NAME"
 )

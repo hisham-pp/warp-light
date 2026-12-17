@@ -53,12 +53,8 @@ runs:
         cd "${{ steps.repo-root.outputs.path }}"
         ./script/install_cargo_binstall
 
-    - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-      if: ${{ inputs.target_os == 'macos' }}
-      with:
-        xcode-version: '26'
-
-    - name: Install dependencies
+    - name: Install dependencies (macOS/Linux/WASM)
+      if: ${{ inputs.target_os != 'windows' }}
       shell: bash
       run: |
         cd "${{ steps.repo-root.outputs.path }}"
@@ -78,17 +74,23 @@ runs:
           else
             ./script/linux/install_build_deps
           fi
-        elif ${{ inputs.target_os == 'windows' }}; then
-          ./script/windows/install_build_deps.ps1
-          if ${{ inputs.install_release_deps == 'true' }}; then
-            ./script/install_cargo_release_deps
-          fi
         elif ${{ inputs.target_os == 'wasm' }}; then
           sudo apt update -y
           ./script/wasm/install_build_deps
         else
           echo "::error::Missing logic to install build dependencies for OS \"${{ inputs.target_os }}\""
           exit 1
+        fi
+
+    - name: Install dependencies (Windows)
+      if: ${{ inputs.target_os == 'windows' }}
+      shell: bash
+      run: |
+        cd "${{ steps.repo-root.outputs.path }}"
+        ./script/install_rust
+        ./script/install_cargo_build_deps
+        if [ "${{ inputs.install_release_deps }}" = "true" ]; then
+          ./script/install_cargo_release_deps
         fi
 
     - name: Install protoc for generating rust bindings of protobuf APIs
