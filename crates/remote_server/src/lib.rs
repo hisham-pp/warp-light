@@ -1,6 +1,5 @@
 pub mod auth;
 pub mod client;
-pub mod codebase_index_proto;
 pub mod host_response;
 pub mod manager;
 pub mod protocol;

@@ -39,49 +39,13 @@ fn log_state(base_directory: &Path, frontend: LogFrontend, logfile_name: &str) -
 #[test]
 fn frontend_resolves_directory_and_rotation_policy() {
     let base = PathBuf::from("/tmp/warp-logs");
-    let gui = log_state(&base, LogFrontend::Gui, "warp_dev.log");
-    let tui = log_state(&base, LogFrontend::Tui, "warp_dev.log");
-    let cli = log_state(&base, LogFrontend::Cli, "warp_dev.log");
+    let gui = log_state(&base, LogFrontend::Gui, "warp_oss.log");
+    let cli = log_state(&base, LogFrontend::Cli, "warp_oss.log");
 
     assert_eq!(gui.log_directory, base);
     assert_eq!(gui.max_rotation, MAX_FILES_IN_GUI_ROTATION);
-    assert_eq!(tui.log_directory, PathBuf::from("/tmp/warp-logs/warp-cli"));
-    assert_eq!(tui.max_rotation, MAX_FILES_IN_CLI_ROTATION);
-    assert_eq!(cli.log_directory, PathBuf::from("/tmp/warp-logs/oz"));
+    assert_eq!(cli.log_directory, PathBuf::from("/tmp/warp-logs/cli"));
     assert_eq!(cli.max_rotation, MAX_FILES_IN_CLI_ROTATION);
-}
-
-#[test]
-fn tui_bundle_uses_resolved_state_and_ignores_legacy_oz_logs() {
-    let tmp = tempfile::tempdir().unwrap();
-    let state = log_state(tmp.path(), LogFrontend::Tui, "warp_preview.log");
-    fs::create_dir(&state.log_directory).unwrap();
-    write_bytes(
-        &state.log_directory.join("warp_preview.log"),
-        b"active tui session",
-    );
-    write_bytes(
-        &state.log_directory.join("warp_preview.log.old.0"),
-        b"previous tui session",
-    );
-    write_bytes(
-        &state.log_directory.join("warp_preview.log.in_session.0"),
-        b"mid-session tui chunk",
-    );
-    let legacy = tmp.path().join("oz");
-    fs::create_dir(&legacy).unwrap();
-    touch(&legacy, "warp_preview.log");
-    let zip_path = state.create_log_bundle_zip().unwrap();
-
-    assert_eq!(zip_path.parent(), Some(state.log_directory.as_path()));
-    assert_eq!(
-        zip_entry_names(&zip_path),
-        vec![
-            "warp_preview.log",
-            "warp_preview.log.in_session.0",
-            "warp_preview.log.old.0",
-        ]
-    );
 }
 
 #[test]

@@ -8,11 +8,10 @@ use warpui_core::r#async::executor;
 
 use super::*;
 use crate::proto::{
-    ClientMessage, CodebaseIndexStatus, CodebaseIndexStatusState, CodebaseIndexStatusUpdated,
-    CodebaseIndexStatusesSnapshot, ErrorCode, GetDiffStateResponse, InitializeResponse,
-    OpenBufferResponse, RemoteAgentContextSnapshot, RemoteContextFileProto, RunCommandResponse,
-    RunCommandSuccess, ServerMessage, WriteFile, client_message, host_scoped_request, notification,
-    run_command_response, server_message, session_scoped_request,
+    ClientMessage, ErrorCode, GetDiffStateResponse, InitializeResponse, OpenBufferResponse,
+    RunCommandResponse, RunCommandSuccess, ServerMessage, WriteFile, client_message,
+    host_scoped_request, notification, run_command_response, server_message,
+    session_scoped_request,
 };
 use crate::protocol;
 
@@ -21,55 +20,6 @@ fn unwrap_session_scoped(msg: &ClientMessage) -> &session_scoped_request::Messag
     match &msg.message {
         Some(client_message::Message::SessionScoped(w)) => w.message.as_ref().unwrap(),
         other => panic!("Expected SessionScoped, got {other:?}"),
-    }
-}
-
-#[tokio::test]
-async fn remote_agent_context_snapshot_push_becomes_client_event() {
-    let (client_stream, server_stream) = tokio::io::duplex(4096);
-    let (server_read, server_write) = tokio::io::split(server_stream);
-    let (client_read, client_write) = tokio::io::split(client_stream);
-    drop(server_read);
-
-    let executor = executor::Background::default();
-    let (_client, event_rx, _failure_rx, _host_rx) =
-        RemoteServerClient::new(client_read.compat(), client_write.compat_write(), &executor);
-    let mut writer = server_write.compat_write();
-
-    protocol::write_server_message(
-        &mut writer,
-        &ServerMessage {
-            request_id: String::new(),
-            message: Some(server_message::Message::RemoteAgentContextSnapshot(
-                RemoteAgentContextSnapshot {
-                    revision: 7,
-                    home_dir: "/home/user".to_string(),
-                    skills: vec![crate::proto::RemoteSkillProto {
-                        path: "/home/user/.agents/skills/test/SKILL.md".to_string(),
-                        content: "skill content".to_string(),
-                        source: Some(crate::proto::remote_skill_proto::Source::Home(
-                            crate::proto::HomeSkillMetadata {},
-                        )),
-                    }],
-                    global_rules: vec![RemoteContextFileProto {
-                        path: "/home/user/.agents/AGENTS.md".to_string(),
-                        content: "rule content".to_string(),
-                    }],
-                },
-            )),
-        },
-    )
-    .await
-    .unwrap();
-    writer.flush().await.unwrap();
-
-    match event_rx.recv().await.unwrap() {
-        ClientEvent::RemoteAgentContextSnapshotReceived { snapshot } => {
-            assert_eq!(snapshot.revision, 7);
-            assert_eq!(snapshot.skills[0].content, "skill content");
-            assert_eq!(snapshot.global_rules[0].content, "rule content");
-        }
-        other => panic!("Expected RemoteAgentContextSnapshotReceived, got {other:?}"),
     }
 }
 
@@ -115,73 +65,6 @@ async fn mock_server_with<F>(
     }
 }
 
-fn not_enabled_codebase_status(repo_path: &str) -> CodebaseIndexStatus {
-    CodebaseIndexStatus {
-        repo_path: repo_path.to_string(),
-        state: CodebaseIndexStatusState::NotEnabled.into(),
-        last_updated_epoch_millis: Some(123),
-        progress_completed: None,
-        progress_total: None,
-        failure_message: None,
-        root_hash: None,
-    }
-}
-
-#[tokio::test]
-async fn codebase_index_push_messages_become_client_events() {
-    let (client_stream, server_stream) = tokio::io::duplex(4096);
-    let (server_read, server_write) = tokio::io::split(server_stream);
-    let (client_read, client_write) = tokio::io::split(client_stream);
-    drop(server_read);
-
-    let executor = executor::Background::default();
-    let (_client, event_rx, _failure_rx, _host_rx) =
-        RemoteServerClient::new(client_read.compat(), client_write.compat_write(), &executor);
-    let mut writer = server_write.compat_write();
-
-    protocol::write_server_message(
-        &mut writer,
-        &ServerMessage {
-            request_id: String::new(),
-            message: Some(server_message::Message::CodebaseIndexStatusesSnapshot(
-                CodebaseIndexStatusesSnapshot {
-                    statuses: vec![not_enabled_codebase_status("/repo")],
-                },
-            )),
-        },
-    )
-    .await
-    .unwrap();
-    protocol::write_server_message(
-        &mut writer,
-        &ServerMessage {
-            request_id: String::new(),
-            message: Some(server_message::Message::CodebaseIndexStatusUpdated(
-                CodebaseIndexStatusUpdated {
-                    status: Some(not_enabled_codebase_status("/repo")),
-                },
-            )),
-        },
-    )
-    .await
-    .unwrap();
-    writer.flush().await.unwrap();
-
-    match event_rx.recv().await.unwrap() {
-        ClientEvent::CodebaseIndexStatusesSnapshotReceived { statuses } => {
-            assert_eq!(statuses.len(), 1);
-            assert_eq!(statuses[0].repo_path, "/repo");
-        }
-        other => panic!("Expected CodebaseIndexStatusesSnapshotReceived, got {other:?}"),
-    }
-    match event_rx.recv().await.unwrap() {
-        ClientEvent::CodebaseIndexStatusUpdated { status } => {
-            assert_eq!(status.repo_path, "/repo");
-        }
-        other => panic!("Expected CodebaseIndexStatusUpdated, got {other:?}"),
-    }
-}
-
 /// Sets up a duplex stream, spawns `mock_server_with` with the given responder,
 /// and returns a connected `RemoteServerClient`, its event receiver, and the
 /// background executor (which must be kept alive for the test duration).
@@ -220,94 +103,9 @@ async fn initialize_round_trip() {
         })
     });
 
-    let resp = client
-        .initialize(
-            None,
-            InitializeParams {
-                user_id: String::new(),
-                user_email: String::new(),
-                crash_reporting_enabled: true,
-                codebase_index_limits: None,
-            },
-        )
-        .await
-        .unwrap();
+    let resp = client.initialize().await.unwrap();
     assert_eq!(resp.server_version, "test-0.1.0");
     assert_eq!(resp.host_id, "test-host-id");
-}
-
-#[tokio::test]
-async fn initialize_sends_empty_auth_token_when_none() {
-    let (client, _disconnect_rx, _executor) = setup_mock_client(|msg| {
-        let session_scoped_request::Message::Initialize(init) = unwrap_session_scoped(msg) else {
-            panic!("Expected Initialize");
-        };
-        assert!(init.auth_token.is_empty());
-        server_message::Message::InitializeResponse(InitializeResponse {
-            server_version: "test-0.1.0".to_string(),
-            host_id: "test-host-id".to_string(),
-        })
-    });
-
-    client
-        .initialize(
-            None,
-            InitializeParams {
-                user_id: String::new(),
-                user_email: String::new(),
-                crash_reporting_enabled: true,
-                codebase_index_limits: None,
-            },
-        )
-        .await
-        .unwrap();
-}
-
-#[tokio::test]
-async fn initialize_sends_auth_token_when_provided() {
-    let (client, _disconnect_rx, _executor) = setup_mock_client(|msg| {
-        let session_scoped_request::Message::Initialize(init) = unwrap_session_scoped(msg) else {
-            panic!("Expected Initialize");
-        };
-        assert_eq!(init.auth_token, "secret-token");
-        server_message::Message::InitializeResponse(InitializeResponse {
-            server_version: "test-0.1.0".to_string(),
-            host_id: "test-host-id".to_string(),
-        })
-    });
-
-    client
-        .initialize(
-            Some("secret-token"),
-            InitializeParams {
-                user_id: String::new(),
-                user_email: String::new(),
-                crash_reporting_enabled: true,
-                codebase_index_limits: None,
-            },
-        )
-        .await
-        .unwrap();
-}
-
-#[tokio::test]
-async fn authenticate_sends_fire_and_forget_message() {
-    let (client_stream, server_stream) = tokio::io::duplex(4096);
-    let (server_read, _server_write) = tokio::io::split(server_stream);
-    let (client_read, client_write) = tokio::io::split(client_stream);
-    let executor = executor::Background::default();
-    let (client, _event_rx, _failure_rx, _host_rx) =
-        RemoteServerClient::new(client_read.compat(), client_write.compat_write(), &executor);
-
-    client.authenticate("rotated-secret");
-
-    let msg = protocol::read_client_message(&mut server_read.compat())
-        .await
-        .unwrap();
-    let notification::Message::Authenticate(auth) = unwrap_notification(&msg) else {
-        panic!("Expected Authenticate");
-    };
-    assert_eq!(auth.auth_token, "rotated-secret");
 }
 
 #[tokio::test]
@@ -354,17 +152,7 @@ async fn disconnected_on_closed_stream() {
         RemoteServerClient::new(client_read.compat(), client_write.compat_write(), &executor);
 
     // An initialize call on a dead stream must complete with an error rather than hang.
-    let result = client
-        .initialize(
-            None,
-            InitializeParams {
-                user_id: String::new(),
-                user_email: String::new(),
-                crash_reporting_enabled: true,
-                codebase_index_limits: None,
-            },
-        )
-        .await;
+    let result = client.initialize().await;
     assert!(result.is_err());
 
     // The reader task should detect EOF and emit a Disconnected event.
@@ -490,17 +278,7 @@ async fn concurrent_in_flight_requests() {
     for _ in 0..10 {
         let c = Arc::clone(&client);
         handles.push(tokio::spawn(async move {
-            c.initialize(
-                None,
-                InitializeParams {
-                    user_id: String::new(),
-                    user_email: String::new(),
-                    crash_reporting_enabled: true,
-                    codebase_index_limits: None,
-                },
-            )
-            .await
-            .expect("concurrent initialize failed")
+            c.initialize().await.expect("concurrent initialize failed")
         }));
     }
 
