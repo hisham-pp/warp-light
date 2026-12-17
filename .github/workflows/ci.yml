@@ -341,7 +341,7 @@ jobs:
         # Run this step even when the tests fail. Skip if the workflow is cancelled.
         if: ${{ !cancelled() }}
         continue-on-error: true
-        uses: trunk-io/analytics-uploader@a86313c7029d22e6ea2d5c346060a224d90053dc # v2.1.6
+        uses: trunk-io/analytics-uploader@6bc623e3c4b7a80d7a35badde2a8e8be1e78605d # v3.0.0
         with:
           junit-paths: target/nextest/ci/junit.xml
           cli-version: 0.12.5
@@ -366,7 +366,7 @@ jobs:
         # Run this step even when the tests fail. Skip if the workflow is cancelled.
         if: ${{ matrix.os != 'windows' && !cancelled() }}
         continue-on-error: true
-        uses: trunk-io/analytics-uploader@a86313c7029d22e6ea2d5c346060a224d90053dc # v2.1.6
+        uses: trunk-io/analytics-uploader@6bc623e3c4b7a80d7a35badde2a8e8be1e78605d # v3.0.0
         with:
           junit-paths: target/nextest/ci/junit.xml
           cli-version: 0.12.5
@@ -389,7 +389,7 @@ jobs:
         # Run this step even when the tests fail. Skip if the workflow is cancelled.
         if: ${{ matrix.os != 'windows' && !cancelled() }}
         continue-on-error: true
-        uses: trunk-io/analytics-uploader@a86313c7029d22e6ea2d5c346060a224d90053dc # v2.1.6
+        uses: trunk-io/analytics-uploader@6bc623e3c4b7a80d7a35badde2a8e8be1e78605d # v3.0.0
         with:
           junit-paths: target/nextest/ci/junit.xml
           cli-version: 0.12.5
@@ -415,7 +415,7 @@ jobs:
         # Run this step even when the tests fail. Skip if the workflow is cancelled.
         if: ${{ matrix.os != 'windows' && !cancelled() }}
         continue-on-error: true
-        uses: trunk-io/analytics-uploader@a86313c7029d22e6ea2d5c346060a224d90053dc # v2.1.6
+        uses: trunk-io/analytics-uploader@6bc623e3c4b7a80d7a35badde2a8e8be1e78605d # v3.0.0
         with:
           junit-paths: target/nextest/ci/junit.xml
           cli-version: 0.12.5
@@ -438,7 +438,7 @@ jobs:
         # Run this step even when the tests fail. Skip if the workflow is cancelled.
         if: ${{ matrix.os != 'windows' && !cancelled() }}
         continue-on-error: true
-        uses: trunk-io/analytics-uploader@a86313c7029d22e6ea2d5c346060a224d90053dc # v2.1.6
+        uses: trunk-io/analytics-uploader@6bc623e3c4b7a80d7a35badde2a8e8be1e78605d # v3.0.0
         with:
           junit-paths: target/nextest/ci/junit.xml
           cli-version: 0.12.5
@@ -461,7 +461,7 @@ jobs:
         # Run this step even when the tests fail. Skip if the workflow is cancelled.
         if: ${{ matrix.os != 'windows' && !cancelled() }}
         continue-on-error: true
-        uses: trunk-io/analytics-uploader@a86313c7029d22e6ea2d5c346060a224d90053dc # v2.1.6
+        uses: trunk-io/analytics-uploader@6bc623e3c4b7a80d7a35badde2a8e8be1e78605d # v3.0.0
         with:
           junit-paths: target/nextest/ci/junit.xml
           cli-version: 0.12.5
@@ -484,7 +484,7 @@ jobs:
         # Run this step even when the tests fail. Skip if the workflow is cancelled.
         if: ${{ matrix.os != 'windows' && !cancelled() }}
         continue-on-error: true
-        uses: trunk-io/analytics-uploader@a86313c7029d22e6ea2d5c346060a224d90053dc # v2.1.6
+        uses: trunk-io/analytics-uploader@6bc623e3c4b7a80d7a35badde2a8e8be1e78605d # v3.0.0
         with:
           junit-paths: target/nextest/ci/junit.xml
           cli-version: 0.12.5
@@ -590,7 +590,7 @@ jobs:
       - name: Upload results of remote-server integration tests to trunk.io
         if: ${{ !cancelled() }}
         continue-on-error: true
-        uses: trunk-io/analytics-uploader@a86313c7029d22e6ea2d5c346060a224d90053dc # v2.1.6
+        uses: trunk-io/analytics-uploader@6bc623e3c4b7a80d7a35badde2a8e8be1e78605d # v3.0.0
         with:
           junit-paths: target/nextest/ci/junit.xml
           cli-version: 0.12.5
