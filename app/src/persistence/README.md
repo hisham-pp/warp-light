@@ -8,10 +8,7 @@ Since we don't control the machine, we need to be super careful about the migrat
 TODO: C.I. and remediation of failed migrations
 
 ## Step 1: One-time setup
-Make sure you have run `/script/bootstrap` at least once before. That installs our fork of
-`diesel_cli`. Our fork is an old version that [bundles](https://github.com/warpdotdev/diesel/blob/b2c58897c39c519a946314bd5b63765d3af56204/diesel_cli/Cargo.toml#L54)
-SQLite in with the `diesel_cli`. We use these version of Diesel and SQLite instead of relying on
-the versions on our machines. So do not follow the official Diesel CLI installation instructions.
+Make sure you have run `./script/bootstrap` (or `./script/install_cargo_build_deps`) at least once before so `diesel_cli` is installed.
 
 Additionally, the `sqlite3` binary is useful in development. The one on your Macbook is ok, but
 likely will be missing some basic language features. You can grab the latest binary from the
