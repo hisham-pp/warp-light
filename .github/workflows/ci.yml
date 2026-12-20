@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'fix/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  NEXTEST_PROFILE: ci
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check & Test (${{ matrix.name }})
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            name: Linux
+            runner: ubuntu-latest
+          - os: windows
+            name: Windows
+            runner: windows-latest
+          - os: macos
+            name: macOS (arm64)
+            runner: macos-15
+          - os: macos
+            name: macOS (x86_64)
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+
+      - uses: ./.github/actions/prepare_environment
+        with:
+          target_os: ${{ matrix.os }}
+
+      - name: Check formatting
+        if: ${{ matrix.name == 'Linux' }}
+        run: cargo fmt --all -- --check
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad
+        with:
+          tool: nextest
+
+      - name: Check & clippy kept crates
+        run: cargo clippy --workspace --exclude warp --exclude integration --all-targets --tests -- -D warnings
+
+      - name: Run kept crate tests
+        run: cargo nextest run --no-fail-fast --workspace --exclude warp --exclude integration

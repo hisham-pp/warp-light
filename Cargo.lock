@@ -3338,7 +3338,6 @@ version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bef552e6f588e446098f6ba40d89ac146c8c7b64aade83c051ee00bb5d2bc18d"
 dependencies = [
- "serde",
  "uuid",
 ]
 
@@ -6691,7 +6690,6 @@ dependencies = [
  "url",
  "warp_core",
  "warp_errors",
- "warp_features",
  "warp_util",
  "warpui_core",
 ]
@@ -10302,46 +10300,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "836fa6a3e1e547f9a2c4040802ec865b5d85f4014efe00555d7090a3dcaa1090"
 
 [[package]]
-name = "sentry-core"
-version = "0.47.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0ac170a5bba8bec6e3339c90432569d89641fa7a3d3e4f44987d24f0762e6adf"
-dependencies = [
- "sentry-types",
- "serde",
- "serde_json",
- "url",
-]
-
-[[package]]
-name = "sentry-log"
-version = "0.47.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "235865e639f1d72414fa5d35374e105c292e2ee3a2f90919d961bbb486626ee6"
-dependencies = [
- "bitflags 2.13.0",
- "log",
- "sentry-core",
-]
-
-[[package]]
-name = "sentry-types"
-version = "0.47.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56780cb5597d676bf22e6c11d1f062eb4def46390ea3bfb047bcbcf7dfd19bdb"
-dependencies = [
- "debugid",
- "hex",
- "rand 0.9.4",
- "serde",
- "serde_json",
- "thiserror 2.0.17",
- "time",
- "url",
- "uuid",
-]
-
-[[package]]
 name = "serde"
 version = "1.0.228"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12898,7 +12856,6 @@ dependencies = [
  "schemars 1.0.4",
  "secret_redaction",
  "security-framework-sys",
- "sentry-log",
  "serde",
  "serde-bytes-repr",
  "serde_bytes",
@@ -13060,20 +13017,15 @@ dependencies = [
  "anyhow",
  "cfg-if",
  "cfg_aliases 0.2.2",
- "chrono",
  "clap",
  "clap_complete",
  "color-print",
- "humantime",
- "jaq-all",
  "local_control",
  "serde",
  "serde_json",
  "serial_test",
  "url",
- "uuid",
  "warp_core",
- "warp_features",
  "warp_util",
  "windows 0.62.2",
 ]

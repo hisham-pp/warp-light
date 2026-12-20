@@ -10,7 +10,6 @@ use serde_json::json;
 use warp_core::ui::appearance::Appearance;
 use warp_core::ui::icons::Icon;
 use warp_core::ui::theme::Fill;
-use warp_features::FeatureFlag;
 use warpui_core::r#async::BoxFuture;
 use warpui_core::{Action, AppContext, Element, Entity, ModelHandle};
 
@@ -337,13 +336,7 @@ impl QueryFilter {
             QueryFilter::Workflows => Some("bundled/svg/workflow.svg"),
             QueryFilter::Notebooks => Some("bundled/svg/notebook.svg"),
             QueryFilter::Plans => Some("bundled/svg/compass-3.svg"),
-            QueryFilter::NaturalLanguage => {
-                if !FeatureFlag::AgentMode.is_enabled() {
-                    Some(Icon::AiAssistant.into())
-                } else {
-                    Some(Icon::Stars.into())
-                }
-            }
+            QueryFilter::NaturalLanguage => Some(Icon::AiAssistant.into()),
             QueryFilter::Actions => None,
             QueryFilter::Sessions => Some("bundled/svg/terminal-input.svg"),
             QueryFilter::Tabs => Some("bundled/svg/terminal-input.svg"),

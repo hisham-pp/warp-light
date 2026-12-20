@@ -7,26 +7,20 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
-chrono.workspace = true
-clap = { workspace = true, features = ["derive", "env"] }
-cfg-if = { workspace = true }
-humantime.workspace = true
-jaq-all.workspace = true
-serde = { workspace = true, features = ["derive"] }
-serde_json.workspace = true
-url = { workspace = true, features = ["serde"] }
-uuid = { workspace = true }
-warp_features.workspace = true
-warp_core = { path = "../warp_core" }
-color-print = "0.3"
-warp_util = { path = "../warp_util" }
-clap_complete = "4.5.58"
 anyhow.workspace = true
+cfg-if.workspace = true
+clap = { workspace = true, features = ["derive", "env"] }
+clap_complete = "4.5.58"
+color-print = "0.3"
 local_control.workspace = true
+serde = { workspace = true, features = ["derive"] }
+url = { workspace = true, features = ["serde"] }
+warp_core = { path = "../warp_core" }
+warp_util = { path = "../warp_util" }
 
 [target.'cfg(windows)'.dependencies]
 windows = { workspace = true, features = [
-    "Win32_Foundation"
+    "Win32_Foundation",
 ] }
 
 [build-dependencies]
@@ -35,7 +29,7 @@ cfg_aliases.workspace = true
 [features]
 integration_tests = []
 
-
 [dev-dependencies]
+serde_json.workspace = true
 serial_test = "0.8.0"
 warp_core = { workspace = true, features = ["test-util"] }
